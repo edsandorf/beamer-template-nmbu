@@ -64,7 +64,7 @@ before `include-in-header`, so a deck can override theme colors there.
 | `beameroption`| none                | E.g. `show notes on second screen=right` to show speaker notes.   |
 | `fig-width`, `fig-height` | `5.5`, `2.6` | R figure size in inches: the area below a one-line frame title, so plot text matches slide text. Use e.g. `fig-width: 3` in a half-width column. |
 
-Authors' affiliations aren't shown on the title page; use `institute:` instead. Speaker notes go in `::: notes` divs and are hidden unless `beameroption` shows them. A `###`
+Authors' affiliations aren't shown on the title page; use `institute:` instead. Speaker notes go in `::: notes` divs and are hidden unless `beameroption` shows them; present them with one of the apps under [Speaker notes](#speaker-notes). A `###`
 heading inside a slide makes a block; add `{.example}` or `{.alert}` for the other block colors.
 Callouts use NMBU colors: note blue, tip green, important red, warning yellow, caution brown.
 The LaTeX helpers below work as raw LaTeX in `.qmd` files. See `NMBU-example-quarto.qmd` for a worked example.
@@ -104,6 +104,19 @@ drop the two path lines.
 `\logos` is defined per presentation, not inside the theme, so different decks can show different
 logo combinations without touching the shared theme files. See `NMBU-example-latex.tex` for a fuller
 worked example, including math, blocks, and citations with `biblatex`.
+
+### Speaker notes
+
+Put notes inside a frame with `\note{...}`. They are hidden in the PDF by default. To present with
+notes, add this to the preamble:
+
+```latex
+\setbeameroption{show notes on second screen=right}
+```
+
+Each page then shows the slide on the left and its notes on the right. A presenter app splits the
+two across the projector and your own screen: Présentation on macOS (`brew install --cask presentation`)
+or pdfpc (`brew install pdfpc`). Remove the line again before building a PDF to share.
 
 ### Full-slide figures and images
 
