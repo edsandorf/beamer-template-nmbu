@@ -160,6 +160,27 @@ extension.
 Logos are cropped tight to their content (no whitespace margin) so they line up at the same height
 in the footline. Crop any new logo the same way, and avoid spaces in file names.
 
+## Decks in OneDrive, Dropbox or other synced folders
+
+Sync clients can lock or upload files while LaTeX is still writing them. The build then fails
+or leaves a truncated or empty PDF, even though the `.tex` file is fine. Typical signs:
+
+- the PDF is 0 bytes or won't open;
+- the log ends with `pdflatex: fflush() failed (Operation timed out)` or a similar I/O error;
+- the build folder contains files such as `*.bcf-SAVE-ERROR` (OneDrive).
+
+Fix: build outside the synced folder and copy the finished PDF back. With `latexmk`:
+
+```bash
+latexmk -pdf -outdir="$HOME/latex-build/my-deck" my-deck.tex
+cp "$HOME/latex-build/my-deck/my-deck.pdf" .
+```
+
+In VS Code or Positron with LaTeX Workshop, set `latex-workshop.latex.outDir` to a folder
+outside the synced folder, e.g. `"%TMPDIR%"`. The built-in PDF viewer and SyncTeX keep working.
+Copy the PDF into the deck folder when you want to share it. Quarto renders have the same
+problem. Render a copy of the project outside the synced folder, or pause syncing while you render.
+
 ## License
 
 The code in this repository is licensed under the [MIT License](LICENSE), with these exceptions:
