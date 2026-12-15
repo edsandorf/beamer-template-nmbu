@@ -169,8 +169,10 @@ theme measures this for you:
   column it fills the column width.
 - It works with titles that wrap, subtitles, frames without a title, top-aligned `[t]` frames, and
   `[plain]` frames, where it also uses the space the footline would have taken.
-- On frames with a title, `\setfullslideheight` (and so `\fullslidegraphic`) leaves `\fullslidegap`
-  (default `1em`) between the title and the graphic. Don't add your own `\vspace` above it: the
+- `\setfullslideheight` (and so `\fullslidegraphic`) leaves `\fullslidegap` (default `1em`) between
+  the frame title and the graphic, or on frames without a title between the top of the slide and
+  the graphic, so it lines up with the titles on other slides. `[plain]` frames without a title
+  get no gap. Don't add your own `\vspace` above it: the
   graphic would no longer fit. Change the gap in the preamble, e.g.
   `\setlength{\fullslidegap}{0.5em}`, or set it to `0pt` to remove it.
 - Avoid `width=` and `height=` for full-slide graphics, and avoid wrapping them in a `figure`
