@@ -64,17 +64,27 @@
 %     that wrap and subtitles are accounted for;
 %   - subtract the top skip (non-zero on [t] frames) and, except on [plain]
 %     frames, the \lineskip TeX inserts above a tall first line;
-%   - subtract \fullslidegap, the space between the frame title and the
-%     content (frames with a title only);
+%   - subtract \fullslidegap, the space above the content: below the frame
+%     title, or below the top edge on frames without a title (1em from the
+%     top is where frame titles start). Not on [plain] frames without a
+%     title, which are meant to use the whole page;
 %   - keep 0.25pt spare so rounding in graphicx never causes an overflow.
 % \nmbu@setfullslideheight only computes the height (Quarto's image scaling
-% uses it); \setfullslideheight also adds the gap below the title, so content
-% that follows it starts \fullslidegap below the title. Change the gap per
+% uses it); \setfullslideheight also adds the gap, so content that follows it
+% starts \fullslidegap below the title or the top edge. Change the gap per
 % deck with e.g. \setlength{\fullslidegap}{0.5em}, or 0pt to turn it off.
 \newlength{\fullslideheight}
 \newlength{\fullslidegap}
 \setlength{\fullslidegap}{1em}
+\newif\ifnmbu@fullslidegap
+\newcommand{\nmbu@setfullslidegapflag}{%
+    \nmbu@fullslidegaptrue
+    \ifbeamer@plainframe
+        \ifx\insertframetitle\@empty\nmbu@fullslidegapfalse\fi
+    \fi
+}
 \newcommand{\nmbu@setfullslideheight}{%
+    \nmbu@setfullslidegapflag
     \ifbeamer@plainframe
         \fullslideheight=\paperheight
     \else
@@ -84,6 +94,8 @@
         \setbox\z@\vbox{\vbox{}{\parskip\z@\usebeamertemplate***{frametitle}\vskip0.25em}}%
         \advance\fullslideheight by -\ht\z@
         \advance\fullslideheight by -\dp\z@
+    \fi
+    \ifnmbu@fullslidegap
         \advance\fullslideheight by -\fullslidegap
     \fi
     \advance\fullslideheight by -\dimexpr\beamer@frametopskip\relax
@@ -91,7 +103,7 @@
 }
 \newcommand{\setfullslideheight}{%
     \nmbu@setfullslideheight
-    \ifx\insertframetitle\@empty\else
+    \ifnmbu@fullslidegap
         \ifvmode\vspace{\fullslidegap}\fi
     \fi
 }
