@@ -67,7 +67,7 @@ before `include-in-header`, so a deck can override theme colors there.
 Authors' affiliations aren't shown on the title page; use `institute:` instead. Speaker notes go in `::: notes` divs and are hidden unless `beameroption` shows them; present them with one of the apps under [Speaker notes](#speaker-notes). A `###`
 heading inside a slide makes a block; add `{.example}` or `{.alert}` for the other block colors.
 Callouts use NMBU colors: note blue, tip green, important red, warning yellow, caution brown.
-The LaTeX helpers below work as raw LaTeX in `.qmd` files. See `NMBU-example-quarto.qmd` for a worked example.
+The progress bar ignores slides after `\appendix`; see [Progress bar and appendix](#progress-bar-and-appendix). The LaTeX helpers below work as raw LaTeX in `.qmd` files. See `NMBU-example-quarto.qmd` for a worked example.
 
 ## Plain LaTeX
 
@@ -117,6 +117,28 @@ notes, add this to the preamble:
 Each page then shows the slide on the left and its notes on the right. A presenter app splits the
 two across the projector and your own screen: Présentation on macOS (`brew install --cask presentation`)
 or pdfpc (`brew install pdfpc`). Remove the line again before building a PDF to share.
+### Progress bar and appendix
+
+The progress bar in the footline counts only the frames before `\appendix`. Put `\appendix` before
+the reference list and any backup slides, so the bar is full on the last slide of the talk however
+long the reference list is:
+
+```latex
+\appendix
+
+\begin{frame}[allowframebreaks]{References}
+  \printbibliography
+\end{frame}
+```
+
+In a Quarto deck, Pandoc adds the References slide itself. End the last slide of the talk with a
+raw LaTeX block:
+
+````markdown
+```{=latex}
+\appendix
+```
+````
 
 ### Full-slide figures and images
 
@@ -147,6 +169,10 @@ theme measures this for you:
   column it fills the column width.
 - It works with titles that wrap, subtitles, frames without a title, top-aligned `[t]` frames, and
   `[plain]` frames, where it also uses the space the footline would have taken.
+- On frames with a title, `\setfullslideheight` (and so `\fullslidegraphic`) leaves `\fullslidegap`
+  (default `1em`) between the title and the graphic. Don't add your own `\vspace` above it: the
+  graphic would no longer fit. Change the gap in the preamble, e.g.
+  `\setlength{\fullslidegap}{0.5em}`, or set it to `0pt` to remove it.
 - Avoid `width=` and `height=` for full-slide graphics, and avoid wrapping them in a `figure`
   environment. The environment adds padding that pushes the graphic into the footline.
 
