@@ -4,7 +4,7 @@
 \makeatletter
 \@ifundefined{pandoc@box}{\newsavebox\pandoc@box}{}
 \def\pandocbounded#1{%
-  \setfullslideheight
+  \nmbu@setfullslideheight
   \sbox\pandoc@box{#1}%
   \Gscale@div\@tempa{\fullslideheight}{\dimexpr\ht\pandoc@box+\dp\pandoc@box\relax}%
   \Gscale@div\@tempb{\linewidth}{\wd\pandoc@box}%

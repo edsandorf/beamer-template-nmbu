@@ -64,9 +64,17 @@
 %     that wrap and subtitles are accounted for;
 %   - subtract the top skip (non-zero on [t] frames) and, except on [plain]
 %     frames, the \lineskip TeX inserts above a tall first line;
+%   - subtract \fullslidegap, the space between the frame title and the
+%     content (frames with a title only);
 %   - keep 0.25pt spare so rounding in graphicx never causes an overflow.
+% \nmbu@setfullslideheight only computes the height (Quarto's image scaling
+% uses it); \setfullslideheight also adds the gap below the title, so content
+% that follows it starts \fullslidegap below the title. Change the gap per
+% deck with e.g. \setlength{\fullslidegap}{0.5em}, or 0pt to turn it off.
 \newlength{\fullslideheight}
-\newcommand{\setfullslideheight}{%
+\newlength{\fullslidegap}
+\setlength{\fullslidegap}{1em}
+\newcommand{\nmbu@setfullslideheight}{%
     \ifbeamer@plainframe
         \fullslideheight=\paperheight
     \else
@@ -76,9 +84,16 @@
         \setbox\z@\vbox{\vbox{}{\parskip\z@\usebeamertemplate***{frametitle}\vskip0.25em}}%
         \advance\fullslideheight by -\ht\z@
         \advance\fullslideheight by -\dp\z@
+        \advance\fullslideheight by -\fullslidegap
     \fi
     \advance\fullslideheight by -\dimexpr\beamer@frametopskip\relax
     \advance\fullslideheight by -0.25pt
+}
+\newcommand{\setfullslideheight}{%
+    \nmbu@setfullslideheight
+    \ifx\insertframetitle\@empty\else
+        \ifvmode\vspace{\fullslidegap}\fi
+    \fi
 }
 
 % \fullslidegraphic[<graphicx options>]{<file>}
