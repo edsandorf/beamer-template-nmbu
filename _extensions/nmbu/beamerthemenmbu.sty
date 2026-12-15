@@ -20,4 +20,8 @@
 \setbeamertemplate{navigation symbols}{}
 \setbeamertemplate{caption}[numbered]
 
+% \appendix names its PDF bookmark with \translate{Appendix}; let hyperref
+% write the plain word instead of warning that it drops \translate
+\pdfstringdefDisableCommands{\def\translate#1{#1}}
+
 \mode<all>

@@ -67,7 +67,7 @@ before `include-in-header`, so a deck can override theme colors there.
 Authors' affiliations aren't shown on the title page; use `institute:` instead. Speaker notes go in `::: notes` divs and are hidden unless `beameroption` shows them. A `###`
 heading inside a slide makes a block; add `{.example}` or `{.alert}` for the other block colors.
 Callouts use NMBU colors: note blue, tip green, important red, warning yellow, caution brown.
-The LaTeX helpers below work as raw LaTeX in `.qmd` files. See `NMBU-example-quarto.qmd` for a worked example.
+The progress bar ignores slides after `\appendix`; see [Progress bar and appendix](#progress-bar-and-appendix). The LaTeX helpers below work as raw LaTeX in `.qmd` files. See `NMBU-example-quarto.qmd` for a worked example.
 
 ## Plain LaTeX
 
@@ -104,6 +104,29 @@ drop the two path lines.
 `\logos` is defined per presentation, not inside the theme, so different decks can show different
 logo combinations without touching the shared theme files. See `NMBU-example-latex.tex` for a fuller
 worked example, including math, blocks, and citations with `biblatex`.
+
+### Progress bar and appendix
+
+The progress bar in the footline counts only the frames before `\appendix`. Put `\appendix` before
+the reference list and any backup slides, so the bar is full on the last slide of the talk however
+long the reference list is:
+
+```latex
+\appendix
+
+\begin{frame}[allowframebreaks]{References}
+  \printbibliography
+\end{frame}
+```
+
+In a Quarto deck, Pandoc adds the References slide itself. End the last slide of the talk with a
+raw LaTeX block:
+
+````markdown
+```{=latex}
+\appendix
+```
+````
 
 ### Full-slide figures and images
 
