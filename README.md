@@ -7,7 +7,8 @@ lectures and presentations. Based on [Beamer-NMBU by Eivysaur](https://github.co
 
 Quarto 1.6 or later for the Quarto format, and a TeX distribution (TeX Live, MacTeX, MiKTeX) with:
 
-- `tikz`, `calc`, `lmodern`, `graphicx` — used by the theme itself.
+- `tikz`, `graphicx` — used by the theme itself. Decks that draw with TikZ load the libraries they
+  use, e.g. `\usetikzlibrary{positioning}`.
 - `mwe` — provides the placeholder images used in the example deck (included in TeX Live and MiKTeX).
 - `biblatex` with the **biber** backend — used by the example for citations. Biber is a separate
   executable, not just a package: make sure it's on your `PATH` and selected as the bibliography
@@ -28,14 +29,14 @@ plots in the LaTeX deck come from `figs/make-figures.R`, which uses the same cod
 Install the extension in a Quarto project, pinned to a release:
 
 ```bash
-quarto add edsandorf/beamer-template-nmbu@v1.0.0
+quarto add edsandorf/beamer-template-nmbu@v2.0.0
 ```
 
 This creates `_extensions/edsandorf/nmbu/`. Commit that folder, so every render uses the same
 theme. Update deliberately, against a tag:
 
 ```bash
-quarto update extension edsandorf/beamer-template-nmbu@v1.1.0
+quarto update extension edsandorf/beamer-template-nmbu@v2.1.0
 ```
 
 Use the `nmbu-beamer` format:
@@ -62,7 +63,7 @@ before `include-in-header`, so a deck can override theme colors there.
 | ------------- | ------------------- | ----------------------------------------------------------------- |
 | `logos`       | `[gfx/logo-nmbu]`   | Footline logos, without file extension. `gfx/…` paths resolve to the extension's logos; other paths are relative to the document. A list replaces the default; `false` shows no logos. |
 | `beameroption`| none                | E.g. `show notes on second screen=right` to show speaker notes.   |
-| `fig-width`, `fig-height` | `5.5`, `2.6` | R figure size in inches: the area below a one-line frame title, so plot text matches slide text. Use e.g. `fig-width: 3` in a half-width column. |
+| `fig-width`, `fig-height` | `5.5`, `2.2` | R figure size in inches: just below `\fullslideheight`, so figures aren't scaled and plot text matches slide text. Use e.g. `fig-width: 3` in a half-width column. |
 
 Authors' affiliations aren't shown on the title page; use `institute:` instead. Speaker notes go in `::: notes` divs and are hidden unless `beameroption` shows them; present them with one of the apps under [Speaker notes](#speaker-notes). A `###`
 heading inside a slide makes a block; add `{.example}` or `{.alert}` for the other block colors.
@@ -117,6 +118,33 @@ notes, add this to the preamble:
 Each page then shows the slide on the left and its notes on the right. A presenter app splits the
 two across the projector and your own screen: Présentation on macOS (`brew install --cask presentation`)
 or pdfpc (`brew install pdfpc`). Remove the line again before building a PDF to share.
+
+### Revealing a list one item at a time
+
+Beamer's `[<+->]` reveals list items one per click. To also grey out the items already covered, so
+the current one stands out, add this to a deck's preamble. It uses only Beamer's own overlay
+specifications: the list is grey, and `current@+` gives the current item the normal text color.
+
+```latex
+\newenvironment<>{currentenv}{\only#1{\usebeamercolor[fg]{normal text}}}{}
+\newenvironment{stepitemize}{%
+  \setbeamercolor{itemize/enumerate body}{fg = black!35}%
+  \begin{itemize}[<+- | current@+>]}{\end{itemize}}
+```
+
+```latex
+\begin{frame}{Three points, one at a time}
+  \begin{stepitemize}
+    \item First point
+    \item Second point
+    \item Third point
+  \end{stepitemize}
+\end{frame}
+```
+
+Change `black!35` for a lighter or darker grey. In a Quarto deck, put the definitions under
+`header-includes` and write the list in a `{=latex}` block.
+
 ### Progress bar and appendix
 
 The progress bar in the footline counts only the frames before `\appendix`. Put `\appendix` before
@@ -142,12 +170,12 @@ raw LaTeX block:
 
 ### Full-slide figures and images
 
-LaTeX has no "fill the remaining space" option for graphics. In Beamer, the frame title sits inside
-the content area, so the space left for a figure depends on how many lines the title wraps to. The
-theme measures this for you:
+In Beamer, the frame title sits inside `\textheight`, so a graphic at `height=\textheight` runs
+into the footline. The theme sets `\fullslideheight` to `0.75\textheight`, which fits below a frame
+title that wraps to two lines. Quarto scales its images to fit the same height.
 
 ```latex
-% Largest size that fits below the title, above the footline and within the margins
+% As large as fits in the line width and \fullslideheight, keeping the aspect ratio
 \begin{frame}{Distribution of the invasive species}
     \fullslidegraphic{figs/map.png}
 \end{frame}
@@ -155,28 +183,27 @@ theme measures this for you:
 % Extra \includegraphics options, e.g. to trim whitespace baked into the file (l b r t)
 \fullslidegraphic[trim=8bp 45bp 8bp 37bp, clip]{figs/map.png}
 
-% Several graphics side by side at the full available height
-\setfullslideheight
-{\centering
-    \includegraphics[height=\fullslideheight]{figs/a.png}\hspace{1em}%
-    \includegraphics[height=\fullslideheight]{figs/b.png}\par}
+% Several graphics side by side (\centering applies to the rest of the frame)
+\centering
+\includegraphics[height=\fullslideheight]{figs/a.png}\hspace{1em}%
+\includegraphics[height=\fullslideheight]{figs/b.png}
 
 % A row of photos with different aspect ratios: fill equal boxes, cropping instead of distorting
 \coverimage{\linewidth}{3.4cm}{figs/photo.jpg}
 ```
 
-- `\fullslidegraphic` keeps the aspect ratio and is meant as the only content of a frame. Inside a
-  column it fills the column width.
-- It works with titles that wrap, subtitles, frames without a title, top-aligned `[t]` frames, and
-  `[plain]` frames, where it also uses the space the footline would have taken.
-- `\setfullslideheight` (and so `\fullslidegraphic`) leaves `\fullslidegap` (default `1em`) between
-  the frame title and the graphic, or on frames without a title between the top of the slide and
-  the graphic, so it lines up with the titles on other slides. `[plain]` frames without a title
-  get no gap. Don't add your own `\vspace` above it: the
-  graphic would no longer fit. Change the gap in the preamble, e.g.
-  `\setlength{\fullslidegap}{0.5em}`, or set it to `0pt` to remove it.
-- Avoid `width=` and `height=` for full-slide graphics, and avoid wrapping them in a `figure`
-  environment. The environment adds padding that pushes the graphic into the footline.
+- `\fullslidegraphic{file}` is short for
+  `{\centering\includegraphics[width=\linewidth, height=\fullslideheight, keepaspectratio]{file}\par}`.
+  Inside a column it fills the column width.
+- More room on a slide with a short title or none, or a deck without long titles: change the share
+  with e.g. `\renewcommand{\fullslidefraction}{0.85}`, inside a frame for that frame only, or in
+  the preamble for the whole deck.
+- Avoid wrapping full-slide graphics in a `figure` environment. The environment adds padding that
+  pushes the graphic into the footline.
+- Use photos with enough pixels: about 300 pixels per inch at the size shown, so roughly 2000 px
+  wide for a photo across the whole slide. `pdfimages -list deck.pdf` shows each image's effective
+  resolution (`x-ppi`). pdflatex ignores the rotation flag phone photos carry, so rotate the file
+  itself (e.g. `magick photo.jpg -auto-orient photo.jpg`) rather than with `angle=`.
 
 ### Available logos
 
@@ -201,6 +228,24 @@ extension.
 Logos are cropped tight to their content (no whitespace margin) so they line up at the same height
 in the footline. Crop any new logo the same way, and avoid spaces in file names.
 
+## Upgrading from 1.x
+
+Version 2.0.0 sticks closer to standard Beamer, so a few things a 1.x deck may use are gone:
+
+- `\setfullslideheight` is gone. Delete the line: `\fullslideheight` is now always available, as
+  `0.75\textheight`. Change the share with `\renewcommand{\fullslidefraction}{0.8}`, in the
+  preamble or inside a frame. See [Full-slide figures and images](#full-slide-figures-and-images).
+- `\fullslidegap` is gone. Content now sits where Beamer places it.
+- The theme no longer loads TikZ libraries or `calc`. Load the ones a deck uses, e.g.
+  `\usetikzlibrary{positioning, tikzmark}`.
+- The title page is Beamer's default title page. A deck that set the color `title page header`
+  now sets `title` instead.
+- The default R figure height in Quarto is `2.2` inches instead of `2.6`, so figures fit
+  `\fullslideheight` without being scaled.
+
+Older decks keep working as long as they keep their own copy of the 1.x theme: don't update a
+finished deck.
+
 ## Decks in OneDrive, Dropbox or other synced folders
 
 Sync clients can lock or upload files while LaTeX is still writing them. The build then fails
@@ -224,15 +269,12 @@ problem. Render a copy of the project outside the synced folder, or pause syncin
 
 ## License
 
-The code in this repository is licensed under the [MIT License](LICENSE), with these exceptions:
+The code in this repository is licensed under the [MIT License](LICENSE), with this exception:
 
-- **Progress bar:** the progress-bar code in `_extensions/nmbu/beamerouterthemenmbu.sty` is adapted
-  from an answer to ["Progress bar for latex-beamer"](https://tex.stackexchange.com/q/59742) on
-  TeX.StackExchange and stays under
-  [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/), as marked in the file.
 - **Logos:** the logos in `_extensions/nmbu/gfx/` belong to their owners (NMBU, AACSB, funders and
   partners) and are not covered by the MIT License. Use them according to each owner's rules.
 
 The theme started from [Beamer-NMBU by Eivysaur](https://github.com/Eivysaur/Beamer-NMBU) and still
-follows its choice of colors for frame titles, lists and blocks. The NMBU color values come from
+follows its choice of colors for frame titles, lists and blocks. The idea for the progress bar comes
+from ["Progress bar for latex-beamer"](https://tex.stackexchange.com/q/59742) on TeX.StackExchange. The NMBU color values come from
 [NMBU's graphical profile](https://design.nmbu.no/artikler/node/2970).

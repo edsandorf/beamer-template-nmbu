@@ -9,10 +9,10 @@ stopping_distance <- ggplot(cars, aes(speed, dist)) +
   geom_smooth(method = "lm", formula = y ~ x) +
   labs(x = "Speed (mph)", y = "Stopping distance (ft)") +
   theme_minimal()
-ggsave("figs/stopping-distance.pdf", stopping_distance, width = 5.5, height = 2.6)
+ggsave("figs/stopping-distance.pdf", stopping_distance, width = 5.5, height = 2.2)
 
 mpg_weight <- ggplot(mtcars, aes(wt, mpg)) +
   geom_point() +
   labs(x = "Weight (1000 lbs)", y = "Miles per gallon") +
   theme_minimal()
-ggsave("figs/mpg-weight.pdf", mpg_weight, width = 3, height = 2.6)
+ggsave("figs/mpg-weight.pdf", mpg_weight, width = 3, height = 2.2)

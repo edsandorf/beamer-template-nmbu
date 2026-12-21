@@ -37,8 +37,9 @@
 }
 
 % BEGIN PRESENTATION -----
-% The slides match NMBU-example-quarto.qmd one to one, so the two decks can be
-% compared page by page. The plots come from figs/make-figures.R.
+% Template example: these slides match NMBU-example-quarto.qmd in the
+% template repo one to one, and the plots come from figs/make-figures.R.
+% Replace them with your own.
 \begin{document}
 
 \begin{frame}
@@ -124,15 +125,16 @@
   \fullslidegraphic{example-image-golden}
 \end{frame}
 
-\begin{frame}[plain]{A plain frame has no footline, so the graphic can use that space too}
-  \fullslidegraphic{example-image-golden}
+\begin{frame}{A taller graphic under a short title}
+  % 0.75\textheight leaves room for a two-line title; this frame only
+  \renewcommand{\fullslidefraction}{0.85}
+  \fullslidegraphic{example-image-16x9}
 \end{frame}
 
 \begin{frame}{Two graphics side by side at full height}
-  \setfullslideheight
-  {\centering
-    \includegraphics[height=\fullslideheight]{example-image-golden-upright}\hspace{1em}%
-    \includegraphics[height=\fullslideheight]{example-image-a}\par}
+  \centering
+  \includegraphics[height=\fullslideheight]{example-image-golden-upright}\hspace{1em}%
+  \includegraphics[height=\fullslideheight]{example-image-a}
 \end{frame}
 
 \begin{frame}{A row of photos with different aspect ratios}
@@ -197,6 +199,9 @@ coef(model)
   Some random text with references in the footnote \footfullcite{sandorf_exploring_2025} or in
   parentheses \parencite{sandorf_ponderous_2022}.
 \end{frame}
+
+% Frames after \appendix don't count in the progress bar
+\appendix
 
 \begin{frame}[allowframebreaks]{References}
   \printbibliography

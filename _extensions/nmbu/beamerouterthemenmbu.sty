@@ -11,69 +11,33 @@
 \mode<presentation>
   
 % ----
-% FRAMETITLE
-% ----
-%\defbeamertemplate*{frametitle}{NMBU}[1][]{
-%  \begin{beamercolorbox}[wd = .85\paperwidth]{frametitle}
-%    \vskip.75ex
-%    \insertframetitle
-%  \end{beamercolorbox}
-%}
-
-% ----
 % FOOTLINE
 % ----
-% Define the progressbar
-%
-% The progress bar is adapted from an answer to "Progress bar for
-% latex-beamer" on TeX.StackExchange (https://tex.stackexchange.com/q/59742),
-% licensed under CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/).
-% The adapted code, up to and including the footline template below, is
-% shared under the same license.
-\def\progressbar@progressbar{}
-\newcount\progressbar@tmpcounta
-\newcount\progressbar@tmpcountb
-\newdimen\progressbar@pbht 		%	height of the progressbar
-\newdimen\progressbar@pbwd 		%	width of the progressbar
-\newdimen\progressbar@rcircle 	% 	Radius for the circle
-\newdimen\progressbar@tmpdim		%	auxiliary dimension
-
-\progressbar@pbwd = .95\paperwidth
-\progressbar@pbht = 0.2ex
-
-%	Now we create the progressbar
-\def\progressbar@progressbar{ %
-    \progressbar@tmpcounta = \insertframenumber
-	% Frames before \appendix only; \relax stops TeX scanning past the number
-	\progressbar@tmpcountb = \insertmainframenumber\relax
-	% Compute bar width = pbwd * framenumber / totalframenumber.
-	% Divide BEFORE multiply to avoid overflowing TeX's max dimension on
-	% longer decks (>~30 frames); guard against a zero total on pass 1.
-	\ifnum\progressbar@tmpcountb>0
-		\progressbar@tmpdim = \progressbar@pbwd
-		\divide\progressbar@tmpdim by \progressbar@tmpcountb
-		\multiply\progressbar@tmpdim by \progressbar@tmpcounta
-		% Full bar in the appendix
-		\ifdim\progressbar@tmpdim>\progressbar@pbwd
-			\progressbar@tmpdim = \progressbar@pbwd
-		\fi
-	\else
-		\progressbar@tmpdim = 0pt
-	\fi
-	
-    \begin{tikzpicture}%[very thin]
-        % Create the background rectangle
-        \shade[top color = nmbulightgreen, bottom color = nmbulightgreen, middle color = nmbulightgreen](0pt, 0pt) rectangle ++ (\progressbar@pbwd, \progressbar@pbht);
-    
-        % Create the foreground rectangle
-        \shade[top color = nmbugreen, bottom color = nmbugreen, middle color = nmbugreen] (0pt, 0pt) rectangle ++ (\progressbar@tmpdim, \progressbar@pbht);
-    \end{tikzpicture}%
+% Progress bar: a light green rule with a dark green rule on top of it, as
+% long as the share of the talk shown so far. It counts only the frames
+% before \appendix (\insertmainframenumber), so the bar is full in the
+% appendix. The total is 0 until the second LaTeX run.
+\newlength{\nmbu@barwidth}
+\newlength{\nmbu@barheight}
+\newlength{\nmbu@barfill}
+\setlength{\nmbu@barwidth}{.95\paperwidth}
+\setlength{\nmbu@barheight}{0.2ex}
+\newcommand{\nmbu@progressbar}{%
+    \setlength{\nmbu@barfill}{\nmbu@barwidth}%
+    \ifnum\insertmainframenumber=0
+        \setlength{\nmbu@barfill}{0pt}%
+    \else\ifnum\insertframenumber<\insertmainframenumber\relax
+        \setlength{\nmbu@barfill}{\dimexpr\nmbu@barwidth*\insertframenumber/\insertmainframenumber\relax}%
+    \fi\fi
+    \leavevmode
+    \rlap{\textcolor{nmbulightgreen}{\rule{\nmbu@barwidth}{\nmbu@barheight}}}%
+    \textcolor{nmbugreen}{\rule{\nmbu@barfill}{\nmbu@barheight}}%
 }
 
 \defbeamertemplate*{footline}{nmbu}[1][]{%
     \ifbeamercolorempty[bg]{footline}{}{\nointerlineskip}%
     \begin{beamercolorbox}[sep = 10pt]{title in head/foot}%
-        \progressbar@progressbar
+        \nmbu@progressbar
         \vskip0.5em
         % \logos is defined per-presentation; skip the logos if it isn't
         \ifdefined\logos

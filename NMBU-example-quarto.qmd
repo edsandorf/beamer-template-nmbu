@@ -108,17 +108,20 @@ This is an alert block.
 
 \fullslidegraphic{example-image-golden}
 
-## A plain frame has no footline, so the graphic can use that space too {.plain}
+## A taller graphic under a short title
 
-\fullslidegraphic{example-image-golden}
+```{=latex}
+% 0.75\textheight leaves room for a two-line title; this frame only
+\renewcommand{\fullslidefraction}{0.85}
+\fullslidegraphic{example-image-16x9}
+```
 
 ## Two graphics side by side at full height
 
 ```{=latex}
-\setfullslideheight
-{\centering
-  \includegraphics[height=\fullslideheight]{example-image-golden-upright}\hspace{1em}%
-  \includegraphics[height=\fullslideheight]{example-image-a}\par}
+\centering
+\includegraphics[height=\fullslideheight]{example-image-golden-upright}\hspace{1em}%
+\includegraphics[height=\fullslideheight]{example-image-a}
 ```
 
 ## A row of photos with different aspect ratios
@@ -215,3 +218,9 @@ A caution.
 ::: {.callout-note appearance="simple"}
 A simple note, without a title.
 :::
+
+```{=latex}
+% Pandoc adds the References slide after this one; frames after \appendix
+% don't count in the progress bar
+\appendix
+```

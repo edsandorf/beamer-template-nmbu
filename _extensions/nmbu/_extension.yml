@@ -10,11 +10,10 @@ contributes:
       theme: nmbu
       slide-level: 2
       section-titles: false
-      # R figures at the size of the area below a one-line frame title, so
-      # their text matches the slide text; `pandocbounded` shrinks them when
-      # the title is longer.
+      # R figures just below \fullslideheight (0.75\textheight, 2.23 in), so
+      # they aren't scaled and their text matches the slide text.
       fig-width: 5.5
-      fig-height: 2.6
+      fig-height: 2.2
       fig-align: center
       template-partials:
         - doc-class.tex
