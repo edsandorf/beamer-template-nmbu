@@ -1,10 +1,10 @@
 % Quarto scales images to fit \textheight, which on a beamer frame includes
-% the frame title, so tall figures run into the footline. Scale them to fit
-% the height left below the title instead (\fullslideheight, inner theme).
+% the frame title, so tall figures run into the footline. This is Pandoc's
+% own \pandocbounded with \textheight replaced by \fullslideheight (inner
+% theme).
 \makeatletter
 \@ifundefined{pandoc@box}{\newsavebox\pandoc@box}{}
 \def\pandocbounded#1{%
-  \nmbu@setfullslideheight
   \sbox\pandoc@box{#1}%
   \Gscale@div\@tempa{\fullslideheight}{\dimexpr\ht\pandoc@box+\dp\pandoc@box\relax}%
   \Gscale@div\@tempb{\linewidth}{\wd\pandoc@box}%

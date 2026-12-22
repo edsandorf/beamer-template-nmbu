@@ -20,103 +20,29 @@
 % ----
 % TITLEPAGE
 % ----
-\defbeamertemplate*{title page}{NMBU}[1][]{
-    \begingroup
-        \centering
-        \vskip1em
-        \begin{beamercolorbox}[rounded = true, sep = 5pt]{title page header}
-            \usebeamerfont{title}\centering\textbf{\inserttitle}\par%
-            \ifx\insertsubtitle\@empty%
-            \else%
-                \vskip0.25em%
-                {\usebeamerfont{subtitle}\insertsubtitle\par}%
-            \fi%
-        \end{beamercolorbox}     
-        
-        \vskip1em\par
-        
-        \begin{beamercolorbox}[sep = 5pt]{author}
-            \usebeamerfont{author} \centering\normalsize\insertauthor%
-        \end{beamercolorbox}
-      
-        \begin{beamercolorbox}[sep = 5pt]{institute}
-            \usebeamerfont{institute}\centering\tiny\insertinstitute
-        \end{beamercolorbox}
-        
-        \begin{beamercolorbox}[sep = 5pt]{date}
-            \usebeamerfont{author}\centering\scriptsize\insertdate
-        \end{beamercolorbox}\vskip0.5em
-    \endgroup
-    
-    \vfill
-}
+% Beamer's default title page, with the title in a rounded box. Colors are in
+% the color theme, sizes in the font theme.
+\setbeamertemplate{title page}[default][sep = 5pt, rounded = true]
 
 % ----
 % FULL-SLIDE GRAPHICS
 % ----
-% \fullslideheight: the height left for content below the frame title.
-% Beamer only works this out (\beamer@frametextheight) after the frame body
-% has been typeset, so \setfullslideheight repeats beamer's calculation for
-% the current frame:
-%   - start from \textheight, which inside a frame already excludes the
-%     headline and footline, or from \paperheight on [plain] frames;
-%   - subtract the frame title, built exactly as beamer builds it, so titles
-%     that wrap and subtitles are accounted for;
-%   - subtract the top skip (non-zero on [t] frames) and, except on [plain]
-%     frames, the \lineskip TeX inserts above a tall first line;
-%   - subtract \fullslidegap, the space above the content: below the frame
-%     title, or below the top edge on frames without a title (1em from the
-%     top is where frame titles start). Not on [plain] frames without a
-%     title, which are meant to use the whole page;
-%   - keep 0.25pt spare so rounding in graphicx never causes an overflow.
-% \nmbu@setfullslideheight only computes the height (Quarto's image scaling
-% uses it); \setfullslideheight also adds the gap, so content that follows it
-% starts \fullslidegap below the title or the top edge. Change the gap per
-% deck with e.g. \setlength{\fullslidegap}{0.5em}, or 0pt to turn it off.
-\newlength{\fullslideheight}
-\newlength{\fullslidegap}
-\setlength{\fullslidegap}{1em}
-\newif\ifnmbu@fullslidegap
-\newcommand{\nmbu@setfullslidegapflag}{%
-    \nmbu@fullslidegaptrue
-    \ifbeamer@plainframe
-        \ifx\insertframetitle\@empty\nmbu@fullslidegapfalse\fi
-    \fi
-}
-\newcommand{\nmbu@setfullslideheight}{%
-    \nmbu@setfullslidegapflag
-    \ifbeamer@plainframe
-        \fullslideheight=\paperheight
-    \else
-        \fullslideheight=\dimexpr\textheight-\lineskip\relax
-    \fi
-    \ifx\insertframetitle\@empty\else
-        \setbox\z@\vbox{\vbox{}{\parskip\z@\usebeamertemplate***{frametitle}\vskip0.25em}}%
-        \advance\fullslideheight by -\ht\z@
-        \advance\fullslideheight by -\dp\z@
-    \fi
-    \ifnmbu@fullslidegap
-        \advance\fullslideheight by -\fullslidegap
-    \fi
-    \advance\fullslideheight by -\dimexpr\beamer@frametopskip\relax
-    \advance\fullslideheight by -0.25pt
-}
-\newcommand{\setfullslideheight}{%
-    \nmbu@setfullslideheight
-    \ifnmbu@fullslidegap
-        \ifvmode\vspace{\fullslidegap}\fi
-    \fi
-}
+% \fullslideheight: a fixed height for figures, as a share of \textheight.
+% In beamer the frame title sits inside \textheight, so a graphic at the full
+% \textheight runs into the footline. 0.75\textheight fits below a title that
+% wraps to two lines. A macro rather than a length, so it uses the
+% \textheight of the frame it's used in (beamer sets that per frame). Change
+% the share with \renewcommand{\fullslidefraction}{0.8}: in the preamble for
+% the whole deck, inside a frame for that frame only.
+\newcommand{\fullslidefraction}{0.75}
+\newcommand{\fullslideheight}{\fullslidefraction\textheight}
 
 % \fullslidegraphic[<graphicx options>]{<file>}
-% Scales a graphic to the largest size that fits below the frame title,
-% above the footline and within the side margins, keeping its aspect ratio.
-% Meant as the only content of a frame. Inside a column it fills the column
-% width. Use the optional argument for e.g. trim=<l b r t>, clip to cut away
-% whitespace baked into the image file.
+% Shortcut for a graphic as large as fits in the line width and
+% \fullslideheight, keeping its aspect ratio. Use the optional argument for
+% e.g. trim=<l b r t>, clip to cut away whitespace baked into the image file.
 \newcommand{\fullslidegraphic}[2][]{%
-    \setfullslideheight
-    {\centering\includegraphics[#1,width=\textwidth,height=\fullslideheight,keepaspectratio]{#2}\par}%
+    {\centering\includegraphics[#1,width=\linewidth,height=\fullslideheight,keepaspectratio]{#2}\par}%
 }
 
 % \coverimage{<width>}{<height>}{<file>}
